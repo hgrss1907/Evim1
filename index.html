@@ -2,64 +2,155 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>3D Dubleks Villa Simülasyonu - 171 m²</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3D Dubleks Villa - 171 m²</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { overflow: hidden; background: #0f172a; color: #f8fafc; user-select: none; -webkit-user-select: none; }
-  #canvas-container { width: 100vw; height: 100vh; display: block; }
-  
-  .hud-panel {
-    position: absolute; top: 14px; left: 14px; width: 270px; max-width: calc(100vw - 28px);
-    background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 14px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); z-index: 10; transition: transform 0.3s ease;
-  }
-  .hud-panel.collapsed { transform: translateX(calc(-100% + 44px)); }
-  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .panel-title { font-size: 14px; font-weight: 700; color: #38bdf8; letter-spacing: 0.3px; }
-  .toggle-btn {
-    background: rgba(255,255,255,0.1); border: none; color: #fff; width: 28px; height: 28px;
-    border-radius: 8px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center;
-  }
-  .section-label { font-size: 11px; text-transform: uppercase; color: #94a3b8; margin: 10px 0 6px; font-weight: 600; letter-spacing: 0.6px; }
-  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
-  button.ctrl-btn {
-    background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.25); color: #e2e8f0;
-    padding: 7px 6px; border-radius: 8px; font-size: 11.5px; font-weight: 500; cursor: pointer; transition: all 0.18s;
-  }
-  button.ctrl-btn:hover { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; }
-  button.ctrl-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
-  
-  .slider-row { margin-top: 8px; }
-  .slider-row label { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 3px; }
-  input[type=range] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
-
-  .room-badge {
-    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px);
-    border: 1px solid rgba(56, 189, 248, 0.35); padding: 8px 18px; border-radius: 999px;
-    font-size: 13px; font-weight: 600; color: #f8fafc; pointer-events: none; z-index: 10;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.4); white-space: nowrap;
-  }
-  .controls-hint {
-    position: absolute; bottom: 16px; right: 16px; background: rgba(15, 23, 42, 0.72);
-    padding: 8px 12px; border-radius: 10px; font-size: 11px; color: #94a3b8;
-    border: 1px solid rgba(255,255,255,0.08); pointer-events: none;
-  }
-  @media (max-width: 640px) { .controls-hint { display: none; } }
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
+body{overflow:hidden;background:#0f172a;color:#f8fafc;user-select:none;-webkit-user-select:none}
+#c{width:100vw;height:100vh;display:block}
+.hud{position:fixed;top:12px;left:12px;width:250px;background:rgba(15,23,42,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px;z-index:10;transition:.3s}
+.hud.hide{transform:translateX(calc(-100% + 42px))}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:13px;color:#38bdf8}
+.tbtn{background:rgba(255,255,255,.12);border:none;color:#fff;width:26px;height:26px;border-radius:7px;cursor:pointer}
+.lbl{font-size:10px;color:#94a3b8;margin:8px 0 4px;font-weight:600;text-transform:uppercase}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+button.b{background:#1e293b;border:1px solid rgba(148,163,184,.25);color:#e2e8f0;padding:6px 4px;border-radius:7px;font-size:11px;cursor:pointer}
+button.b.on{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:600}
+.bdg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.4);padding:7px 14px;border-radius:99px;font-size:12px;white-space:nowrap;z-index:10}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body>
-<div id="canvas-container"></div>
-
-<div class="hud-panel" id="hudPanel">
-  <div class="panel-header">
-    <span class="panel-title">🏡 Dubleks Villa (171 m²)</span>
-    <button class="toggle-btn" id="togglePanel" title="Paneli Gizle/Aç">☰</button>
+<div id="c"></div>
+<div class="hud" id="hud">
+  <div class="top"><span>🏡 Dubleks Villa (171 m²)</span><button class="tbtn" id="tog">☰</button></div>
+  <div class="lbl">Görünüm</div>
+  <div class="g3">
+    <button class="b on" data-v="ext">Dış</button>
+    <button class="b" data-v="cut">Kesit</button>
+    <button class="b" data-v="top">Kuşbakışı</button>
   </div>
+  <div class="lbl">Kat</div>
+  <div class="g3">
+    <button class="b on" data-f="all">Tümü</button>
+    <button class="b" data-f="g">Zemin</button>
+    <button class="b" data-f="u">1. Kat</button>
+  </div>
+  <div class="lbl">Işık</div>
+  <div class="g3">
+    <button class="b on" data-e="day">Öğle</button>
+    <button class="b" data-e="sun">Akşam</button>
+    <button class="b" data-e="ngt">Gece</button>
+  </div>
+  <div class="lbl">Odalar (İç Gezinti)</div>
+  <div class="g2">
+    <button class="b" data-r="salon">Salon 24.2m²</button>
+    <button class="b" data-r="mutfak">Mutfak 15.6m²</button>
+    <button class="b" data-r="zyatak">Zemin Y.O 11m²</button>
+    <button class="b" data-r="uyatak1">1.Kat Y.O 17.5m²</button>
+    <button class="b" data-r="uyatak2">1.Kat Y.O 15.5m²</button>
+    <button class="b" data-r="teras">Teras 15m²</button>
+  </div>
+</div>
+<div class="bdg" id="bdg">Panoramik Görünüm • Parmağınla Döndür</div>
+<script>
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xbae6fd);sc.fog=new THREE.FogExp2(0xbae6fd,.012);
+const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,200);cam.position.set(15,11,17);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;
+document.getElementById('c').appendChild(ren.domElement);
+const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI/2-.03;ctl.target.set(0,2.5,0);
 
-  <div class="section-label">Görünüm Modu</div>
+const hemi=new THREE.HemisphereLight(0xffffff,0x64748b,.7);sc.add(hemi);
+const sun=new THREE.DirectionalLight(0xfffbeb,1.3);sun.position.set(16,24,14);sun.castShadow=true;sc.add(sun);
+const pts=[];const addPt=(x,y,z)=>{const p=new THREE.PointLight(0xffedd5,.45,9);p.position.set(x,y,z);sc.add(p);pts.push(p)};
+
+const mWood=new THREE.MeshStandardMaterial({color:0xa1622f,roughness:.6});
+const mTile=new THREE.MeshStandardMaterial({color:0xe2e8f0,roughness:.4});
+const mExt=new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:.8});
+const mInt=new THREE.MeshStandardMaterial({color:0xf1f5f9,roughness:.85});
+const mRoof=new THREE.MeshStandardMaterial({color:0x1e293b,roughness:.7});
+const mGlass=new THREE.MeshPhysicalMaterial({color:0x93c5fd,transparent:true,opacity:.38});
+const mDeck=new THREE.MeshStandardMaterial({color:0x78350f,roughness:.75});
+
+const gnd=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x4d7c0f}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;sc.add(gnd);
+
+const G=new THREE.Group(),U=new THREE.Group(),R=new THREE.Group();sc.add(G,U,R);const exts=[];
+const box=(g,w,h,d,x,y,z,m,e)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);if(e)exts.push(o);return o};
+
+// Zemin Kat
+box(G,8.6,.2,9.2,0,.1,0,mTile);box(G,4,.22,8.9,2.1,.11,0,mWood);
+box(G,8.6,2.9,.22,0,1.55,-4.5,mExt,1);box(G,4.3,2.9,.22,2.15,1.55,4.5,mExt,1);
+box(G,.22,2.9,9.2,4.2,1.55,0,mExt,1);box(G,.22,2.9,7.6,-4.2,1.55,-.8,mExt,1);
+box(G,.16,2.9,9,.05,1.55,0,mInt);box(G,4.1,2.9,.16,-2.1,1.55,-.8,mInt);
+box(G,4.1,2.9,.16,2.1,1.55,1.7,mInt);box(G,1.6,2.9,.16,-.8,1.55,3,mInt);box(G,.16,2.9,1.6,-1.6,1.55,3.7,mInt);
+box(G,4.3,.18,1.2,-2.1,.1,-5.1,mTile);box(G,4.3,.95,.08,-2.1,.65,-5.65,mGlass);
+// Zemin Mobilya
+const furn=(g,w,h,d,x,y,z,c)=>box(g,w,h,d,x,y,z,new THREE.MeshStandardMaterial({color:c}));
+furn(G,2.4,.75,.9,2.4,.58,-2.5,0x475569);furn(G,.9,.75,1.6,3.15,.58,-1.5,0x475569);
+furn(G,1.1,.4,.6,1.9,.4,-1.3,0x78350f);furn(G,1.8,.5,.45,2.1,.45,1.3,0x1e293b);
+furn(G,3.6,.9,.65,-2.2,.65,-4.05,0xf8fafc);furn(G,1.5,.76,.9,-2,.58,-2.1,0x92400e);
+furn(G,1.6,.55,2,2.5,.48,3.2,0x94a3b8);furn(G,1.5,2.1,.55,.9,1.25,4.1,0xcbd5e1);
+for(let i=0;i<14;i++)box(G,1.1,.18,.28,i<7?-3.3:-2,.25+i*.21,i<7?1.4-i*.28:-.3+(i-7)*.28,mWood);
+
+// 1. Kat
+U.position.y=3;
+box(U,8.6,.22,9.2,0,.1,0,mWood);box(U,2,.24,2.7,-1,.11,3.1,mTile);
+box(U,8.6,2.9,.22,0,1.55,-4.5,mExt,1);box(U,6.2,2.9,.22,1.1,1.55,4.5,mExt,1);
+box(U,.22,2.9,9.2,4.2,1.55,0,mExt,1);box(U,.22,2.9,7.6,-4.2,1.55,-.8,mExt,1);
+box(U,.16,2.9,9,.05,1.55,0,mInt);box(U,4.1,2.9,.16,-2.1,1.55,-.8,mInt);
+box(U,4.1,2.9,.16,2.1,1.55,.2,mInt);box(U,.16,2.9,2.8,-2,1.55,3.1,mInt);box(U,2.1,2.9,.16,-1,1.55,1.7,mInt);
+box(U,2.6,.2,9.2,5.5,.1,0,mDeck);box(U,.08,1,9.2,6.75,.65,0,mGlass);
+box(U,2.6,1,.08,5.5,.65,4.55,mGlass);box(U,2.6,1,.08,5.5,.65,-4.55,mGlass);
+for(let z=-4.2;z<=4.2;z+=1.4)box(U,2.6,.14,.12,5.5,2.85,z,mRoof);
+box(U,4.3,.18,1.2,-2.1,.1,-5.1,mTile);box(U,4.3,.95,.08,-2.1,.65,-5.65,mGlass);
+furn(U,1.8,.55,2.1,2.3,.48,-2.4,0x3b82f6);furn(U,1.8,2.2,.6,.9,1.3,-4.1,0xe2e8f0);
+furn(U,1.6,.55,2,2.3,.48,2.4,0x6366f1);furn(U,1.4,.55,2,-2.2,.48,-2.6,0x14b8a6);
+furn(U,1.3,.45,.7,5.5,.42,0,0xf59e0b);
+
+// Çatı & Işıklar
+R.position.y=6;box(R,9,.28,9.6,0,.14,0,mRoof);
+const rf=new THREE.Mesh(new THREE.ConeGeometry(6.6,1.8,4),mRoof);rf.position.set(0,1.15,0);rf.rotation.y=Math.PI/4;R.add(rf);
+[[2.1,2.6,-1.4],[-2.1,2.6,-2.6],[2.1,2.6,3.1],[2.1,5.6,-2.2],[2.1,5.6,2.3],[-2.1,5.6,-2.6]].forEach(p=>addPt(...p));
+
+const bdg=document.getElementById('bdg');
+const act=(a,v)=>document.querySelectorAll(`[${a}]`).forEach(b=>b.classList.toggle('on',b.getAttribute(a)===v));
+const go=(cp,tp,t)=>{bdg.textContent=t;const sc0=cam.position.clone(),st0=ctl.target.clone();let k=0;const f=()=>{k=Math.min(1,k+.06);const e=1-Math.pow(1-k,3);cam.position.lerpVectors(sc0,cp,e);ctl.target.lerpVectors(st0,tp,e);if(k<1)requestAnimationFrame(f)};f()};
+
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.v;act('data-v',v);
+  if(v==='ext'){R.visible=1;exts.forEach(w=>w.material=mExt);go(new THREE.Vector3(15,11,17),new THREE.Vector3(0,2.5,0),'Panoramik Dış Görünüm')}
+  if(v==='cut'){R.visible=0;const tm=new THREE.MeshStandardMaterial({color:0xf8fafc,transparent:true,opacity:.2,depthWrite:false});exts.forEach(w=>w.material=tm);go(new THREE.Vector3(13,11,14),new THREE.Vector3(.5,2.2,0),'Kesit Görünüm')}
+  if(v==='top'){R.visible=0;go(new THREE.Vector3(.1,19,.1),new THREE.Vector3(.5,1.5,0),'Kuşbakışı Plan')}
+});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+  const f=b.dataset.f;act('data-f',f);
+  if(f==='all'){G.visible=U.visible=R.visible=1;bdg.textContent='Tüm Dubleks (171 m²)'}
+  if(f==='g'){G.visible=1;U.visible=R.visible=0;go(new THREE.Vector3(9,10,11),new THREE.Vector3(0,1,0),'Zemin Kat Planı')}
+  if(f==='u'){G.visible=U.visible=1;R.visible=0;go(new THREE.Vector3(10,12,12),new THREE.Vector3(.8,3.8,0),'1. Kat Planı')}
+});
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
+  const e=b.dataset.e;act('data-e',e);
+  if(e==='day'){sc.background.setHex(0xbae6fd);sc.fog.color.setHex(0xbae6fd);sun.intensity=1.3;pts.forEach(p=>p.intensity=.4)}
+  if(e==='sun'){sc.background.setHex(0xfdba74);sc.fog.color.setHex(0xfdba74);sun.intensity=1;pts.forEach(p=>p.intensity=1.1)}
+  if(e==='ngt'){sc.background.setHex(0x0f172a);sc.fog.color.setHex(0x0f172a);sun.intensity=.25;pts.forEach(p=>p.intensity=1.8)}
+});
+const rms={
+  salon:[.6,1.65,1.1,3.2,1.3,-2.5,'Zemin • Salon (24.2 m²)',0],
+  mutfak:[-.6,1.65,-1.2,-3.2,1.3,-3.6,'Zemin • Mutfak (15.6 m²)',0],
+  zyatak:[.6,1.65,2.2,3.1,1.2,3.6,'Zemin • Yatak Odası (11 m²)',0],
+  uyatak1:[.6,4.65,-.4,3,4.2,-3.2,'1. Kat • Ana Y.Odası (17.5 m²)',1],
+  uyatak2:[.6,4.65,.8,3,4.2,3.2,'1. Kat • Yatak Odası (15.5 m²)',1],
+  teras:[5.5,4.7,3.8,5.5,4.3,-2.5,'1. Kat • Teras (15 m²)',1]
+};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+  const r=rms[b.dataset.r];R.visible=0;G.visible=1;U.visible=r[7];exts.forEach(w=>w.material=mExt);
+  go(new THREE.Vector3(r[0],r[1],r[2]),new THREE.Vector3(r[3],r[4],r[5]),r[6]);
+});
+document.getElementById('tog').onclick=()=>document.getElementById('hud').classList.toggle('hide');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);ctl.update();ren.render(sc,cam)})();
+</script>
+</body>
+</html>
